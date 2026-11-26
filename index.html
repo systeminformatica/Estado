@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0E2A47">
+<title>Estado de tu orden</title>
+<style>
+  :root{--ink:#14202E;--soft:#5B6B7D;--line:#E3E9F0;--bg:#F3F6FA;--card:#fff;--brand:#0E2A47;--accent:#1F8FFF;
+        --ok:#1F8FFF;--wait:#E59A0B;--ready:#16A36A;--bad:#D64545}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);
+       -webkit-font-smoothing:antialiased}
+  .top{background:linear-gradient(135deg,#0E2A47,#16406B);color:#fff;padding:22px 18px 64px;text-align:center}
+  .logo{max-width:180px;max-height:64px;object-fit:contain;background:#fff;border-radius:12px;padding:6px 10px;display:none;margin:0 auto 10px}
+  .shop{font-size:19px;font-weight:800;letter-spacing:.2px}
+  .shop small{display:block;font-weight:500;opacity:.8;font-size:13px;margin-top:3px}
+  main{max-width:520px;margin:-46px auto 0;padding:0 14px 30px}
+  .card{background:var(--card);border-radius:18px;box-shadow:0 8px 26px rgba(14,42,71,.10);padding:18px;margin-bottom:14px}
+  .ordnum{display:flex;justify-content:space-between;align-items:baseline;color:var(--soft);font-size:13px}
+  .ordnum b{color:var(--ink);font-size:15px}
+  .hello{font-size:15px;margin:10px 0 2px;color:var(--soft)}
+  .status{display:flex;align-items:center;gap:12px;margin:12px 0 6px}
+  .dot{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:22px;background:var(--ok)}
+  .status h1{font-size:22px;margin:0;line-height:1.15}
+  .msg{margin:6px 0 0;font-size:15px;line-height:1.45}
+  .t-espera .dot{background:var(--wait)} .t-listo .dot,.t-fin .dot{background:var(--ready)} .t-cancelado .dot{background:var(--bad)}
+  .steps{display:flex;margin:18px 0 4px;position:relative}
+  .step{flex:1;text-align:center;font-size:11px;color:var(--soft);position:relative}
+  .step i{display:block;width:16px;height:16px;border-radius:50%;margin:0 auto 6px;background:var(--line);position:relative;z-index:1;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+  .step:not(:first-child)::before{content:"";position:absolute;top:7px;right:50%;width:100%;height:3px;background:var(--line)}
+  .step.done i,.step.now i{background:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .step.done:not(:first-child)::before,.step.now:not(:first-child)::before{background:var(--accent)}
+  .step.now{color:var(--ink);font-weight:700}
+  .step.now i{width:20px;height:20px;margin-top:-2px;box-shadow:0 0 0 4px rgba(31,143,255,.22)}
+  .rows{margin:0;padding:0;list-style:none}
+  .rows li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .rows li:last-child{border-bottom:0}
+  .rows span{color:var(--soft)} .rows b{text-align:right}
+  .big b{font-size:18px}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--soft);margin:0 0 4px}
+  .wa{display:flex;align-items:center;justify-content:center;gap:10px;background:#1EBE5D;color:#fff;text-decoration:none;font-weight:800;
+      font-size:16px;border-radius:14px;padding:15px;margin-top:4px}
+  .wa svg{width:22px;height:22px}
+  .foot{text-align:center;color:var(--soft);font-size:12px;margin-top:16px;line-height:1.6}
+  .center{text-align:center;padding:30px 18px}
+  .center h1{font-size:20px} .center p{color:var(--soft);line-height:1.5}
+  .skeleton{height:14px;border-radius:7px;background:linear-gradient(90deg,#EEF2F7,#F7F9FC,#EEF2F7);background-size:200% 100%;animation:sh 1.2s infinite;margin:12px 0}
+  @keyframes sh{to{background-position:-200% 0}}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <img class="logo" id="logo" alt="">
+  <div class="shop" id="shop">Estado de tu orden<small id="shopinfo"></small></div>
+</header>
+<main>
+  <section class="card" id="loading"><div class="skeleton" style="width:40%"></div><div class="skeleton"></div><div class="skeleton" style="width:70%"></div></section>
+  <section class="card center" id="problem" hidden><h1 id="ptitle"></h1><p id="ptext"></p></section>
+
+  <div id="content" hidden>
+    <section class="card" id="statuscard">
+      <div class="ordnum"><span>Orden <b id="num"></b></span></div>
+      <p class="hello" id="hello" hidden></p>
+      <div class="status"><div class="dot" id="icon">•</div><h1 id="estado"></h1></div>
+      <p class="msg" id="mensaje"></p>
+      <div class="steps" id="steps"></div>
+    </section>
+
+    <section class="card">
+      <h2>Detalle</h2>
+      <ul class="rows" id="detail"></ul>
+    </section>
+
+    <section class="card" id="money" hidden>
+      <h2>Importes</h2>
+      <ul class="rows" id="amounts"></ul>
+    </section>
+
+    <a class="wa" id="wa" hidden target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.4 7.5L3 21l1.8-5.1A8.5 8.5 0 1 1 20.5 11.7Z"/></svg>
+      Consultar por WhatsApp
+    </a>
+    <p class="foot" id="foot"></p>
+  </div>
+</main>
+<script>
+(function(){
+  "use strict";
+  var SUPABASE_URL = "https://ikysdlnwwmceamrljkku.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_BRUuB_rNzuZPzofsjN_Bdw_IVaqTyoN";
+  var STEPS = ["Ingresado","Diagnóstico","Reparación","Listo","Entregado"];
+  var ICONS = {ok:"🔧", espera:"⏳", listo:"✓", fin:"✓", cancelado:"✕"};
+  var $ = function(id){ return document.getElementById(id); };
+  var token = new URLSearchParams(location.search).get("o") || "";
+
+  function show(id){ ["loading","problem","content"].forEach(function(x){ $(x).hidden = (x !== id); }); }
+  function problem(t, p){ $("ptitle").textContent = t; $("ptext").textContent = p; show("problem"); }
+  function money(v){ return "$ " + Number(v || 0).toLocaleString("es-AR", {minimumFractionDigits:2, maximumFractionDigits:2}); }
+  function day(s){ if(!s) return ""; var p = String(s).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : s; }
+  function row(list, label, value, big){
+    if(!value) return;
+    var li = document.createElement("li"); if(big) li.className = "big";
+    var a = document.createElement("span"); a.textContent = label;
+    var b = document.createElement("b"); b.textContent = value;
+    li.appendChild(a); li.appendChild(b); list.appendChild(li);
+  }
+  function ago(iso){
+    var d = new Date(iso); if(isNaN(d)) return "";
+    var m = Math.round((Date.now() - d.getTime()) / 60000);
+    if(m < 2) return "recién"; if(m < 60) return "hace " + m + " minutos";
+    var h = Math.round(m / 60); if(h < 24) return "hace " + h + (h === 1 ? " hora" : " horas");
+    return "el " + d.toLocaleDateString("es-AR");
+  }
+
+  function render(r){
+    var o = r.orden || {}, n = r.negocio || {};
+    document.title = "Orden " + (o.n || "") + " · " + (n.nombre || "Estado de tu orden");
+    $("shop").firstChild.textContent = n.nombre || "Estado de tu orden";
+    $("shopinfo").textContent = [n.direccion, n.horario].filter(Boolean).join(" · ");
+    if(n.logo && /^data:image\//.test(n.logo)){ $("logo").src = n.logo; $("logo").style.display = "block"; }
+    $("num").textContent = o.n || "";
+    if(o.cliente){ $("hello").textContent = "Hola " + o.cliente + ", este es el estado de tu equipo:"; $("hello").hidden = false; }
+    var tipo = o.tipo || "ok";
+    $("statuscard").className = "card t-" + tipo;
+    $("icon").textContent = ICONS[tipo] || "•";
+    $("estado").textContent = o.estado || "";
+    $("mensaje").textContent = o.mensaje || "";
+    var steps = $("steps"); steps.textContent = "";
+    steps.hidden = (o.paso < 0);
+    STEPS.forEach(function(name, i){
+      var s = document.createElement("div");
+      s.className = "step" + (i < o.paso ? " done" : (i === o.paso ? " now" : ""));
+      s.appendChild(document.createElement("i"));
+      s.appendChild(document.createTextNode(name));
+      steps.appendChild(s);
+    });
+    var det = $("detail"); det.textContent = "";
+    row(det, "Equipo", o.equipo);
+    row(det, "Ingresó", day(o.ingreso));
+    if(o.tipo !== "fin" && o.tipo !== "cancelado") row(det, "Fecha estimada", day(o.prometida));
+    row(det, "Entregado", day(o.entregado));
+    var am = $("amounts"); am.textContent = "";
+    if(o.total){
+      row(am, o.total_tipo === "final" ? "Total" : "Presupuesto estimado", money(o.total));
+      if(o.pagado) row(am, "Pagado / seña", money(o.pagado));
+      if(o.tipo !== "fin") row(am, "Saldo a pagar al retirar", money(o.saldo), true);
+      $("money").hidden = false;
+    } else { $("money").hidden = true; }
+    if(n.whatsapp){
+      $("wa").href = "https://wa.me/" + n.whatsapp + "?text=" + encodeURIComponent("Hola! Consulto por mi orden #" + (o.n || ""));
+      $("wa").hidden = false;
+    }
+    $("foot").textContent = "Actualizado " + ago(r.actualizado) + (n.telefono ? " · Tel. " + n.telefono : "");
+    show("content");
+  }
+
+  function load(first){
+    if(!/^[A-Za-z0-9_-]{12,64}$/.test(token)){
+      problem("Código no válido", "Escaneá de nuevo el código QR de tu orden de reparación."); return;
+    }
+    fetch(SUPABASE_URL + "/rest/v1/rpc/sg_estado_orden", {
+      method: "POST", cache: "no-store",
+      headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json"},
+      body: JSON.stringify({p_token: token})
+    }).then(function(res){ if(!res.ok) throw new Error(res.status); return res.json(); })
+      .then(function(r){
+        if(!r || !r.orden){
+          if(first) problem("Tu orden todavía no aparece", "Puede tardar unos minutos en publicarse. Probá de nuevo más tarde o consultá en el local.");
+          return;
+        }
+        render(r);
+      })
+      .catch(function(){ if(first) problem("No pudimos cargar el estado", "Revisá tu conexión a internet y volvé a intentar."); });
+  }
+  load(true);
+  setInterval(function(){ if(!document.hidden) load(false); }, 60000);
+})();
+</script>
+</body>
+</html>
