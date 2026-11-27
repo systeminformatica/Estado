@@ -50,6 +50,19 @@
   .skeleton{height:14px;border-radius:7px;background:linear-gradient(90deg,#EEF2F7,#F7F9FC,#EEF2F7);background-size:200% 100%;animation:sh 1.2s infinite;margin:12px 0}
   @keyframes sh{to{background-position:-200% 0}}
   [hidden]{display:none!important}
+  .apptotal{display:flex;justify-content:space-between;align-items:center;margin:8px 0 12px;padding:12px 14px;border-radius:12px;background:#EEF5FF;font-size:16px}
+  .apptotal b{font-size:20px}
+  textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;resize:vertical}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .btn{border:0;border-radius:14px;padding:15px 10px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+  .btn.ok{background:var(--ready);color:#fff}.btn.no{background:#fff;color:var(--bad);box-shadow:inset 0 0 0 2px var(--bad)}
+  .btn.ghost{background:#EEF2F7;color:var(--ink)}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .small{font-size:12.5px;color:var(--soft);line-height:1.45;margin:10px 0 0}
+  .confirm{margin-top:12px;padding:12px 14px;border-radius:12px;background:#FFF8E6;font-size:15px;line-height:1.4}
+  .answer{display:flex;gap:12px;align-items:flex-start}.answer .dot{width:38px;height:38px;font-size:18px}
+  .answer p{margin:2px 0 0;line-height:1.45}
+  .a-ok .dot{background:var(--ready)}.a-no .dot{background:var(--bad)}
 </style>
 </head>
 <body>
@@ -68,6 +81,27 @@
       <div class="status"><div class="dot" id="icon">•</div><h1 id="estado"></h1></div>
       <p class="msg" id="mensaje"></p>
       <div class="steps" id="steps"></div>
+    </section>
+
+    <section class="card" id="approve" hidden>
+      <h2>Presupuesto para aprobar</h2>
+      <ul class="rows" id="items"></ul>
+      <div class="apptotal"><span>Total</span><b id="apptotal"></b></div>
+      <textarea id="comment" maxlength="300" placeholder="Comentario para el taller (opcional)"></textarea>
+      <div class="btns" id="choice">
+        <button class="btn ok" type="button" id="btnyes">✓ Aprobar</button>
+        <button class="btn no" type="button" id="btnno">No aprobar</button>
+      </div>
+      <div class="confirm" id="confirm" hidden>
+        <div id="confirmtext"></div>
+        <div class="btns"><button class="btn ok" type="button" id="btnsend">Sí, confirmar</button>
+          <button class="btn ghost" type="button" id="btnback">Volver</button></div>
+      </div>
+      <p class="small">Al aprobar, autorizás al taller a hacer la reparación por el importe indicado. Si tenés dudas, escribinos por WhatsApp antes de responder.</p>
+    </section>
+
+    <section class="card" id="answered" hidden>
+      <div class="answer" id="answerbox"><div class="dot" id="answericon"></div><div><b id="answertitle"></b><p id="answertext"></p></div></div>
     </section>
 
     <section class="card">
@@ -155,8 +189,63 @@
       $("wa").hidden = false;
     }
     $("foot").textContent = "Actualizado " + ago(r.actualizado) + (n.telefono ? " · Tel. " + n.telefono : "");
+    renderApproval(o);
     show("content");
   }
+
+  // ---- 70: aprobar o rechazar el presupuesto ----
+  var pending = null, last = null;
+  function busy(){ return !$("confirm").hidden || document.activeElement === $("comment"); }
+  function renderApproval(o){
+    last = o;
+    var answered = o.respuesta || (o.aprobacion === "Rechazado" && o.estado === "Esperando aprobación") ? (o.respuesta || "rechazado") : "";
+    if(answered){
+      var ok = answered === "aprobado";
+      $("answerbox").className = "answer " + (ok ? "a-ok" : "a-no");
+      $("answericon").textContent = ok ? "✓" : "✕";
+      $("answertitle").textContent = ok ? "Aprobaste el presupuesto" : "No aprobaste el presupuesto";
+      $("answertext").textContent = ok ? "¡Gracias! Ya le avisamos al taller para que siga con la reparación."
+                                       : "Le avisamos al taller. Se van a comunicar con vos para coordinar el retiro del equipo.";
+      $("answered").hidden = false; $("approve").hidden = true; return;
+    }
+    $("answered").hidden = true;
+    if(!o.puede_aprobar){ $("approve").hidden = true; return; }
+    if(!$("approve").hidden && busy()) return;          // no pisar lo que el cliente está escribiendo
+    var list = $("items"); list.textContent = "";
+    (o.items || []).forEach(function(it){ row(list, (it.c && it.c !== 1 ? it.c + " × " : "") + it.d, money(it.p)); });
+    list.hidden = !(o.items && o.items.length);
+    $("apptotal").textContent = money(o.total);
+    $("approve").hidden = false;
+  }
+  function ask(decision){
+    pending = decision;
+    $("confirmtext").textContent = decision === "aprobado"
+      ? "¿Confirmás que APROBÁS el presupuesto por " + money(last && last.total) + "?"
+      : "¿Confirmás que NO aprobás el presupuesto? El equipo se devuelve sin reparar.";
+    $("btnsend").className = "btn " + (decision === "aprobado" ? "ok" : "no");
+    $("choice").hidden = true; $("confirm").hidden = false;
+  }
+  function back(){ pending = null; $("confirm").hidden = true; $("choice").hidden = false; }
+  function send(){
+    if(!pending) return;
+    $("btnsend").disabled = true; $("btnback").disabled = true;
+    fetch(SUPABASE_URL + "/rest/v1/rpc/sg_responder_presupuesto", {
+      method: "POST", cache: "no-store",
+      headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json"},
+      body: JSON.stringify({p_token: token, p_decision: pending, p_comentario: $("comment").value.slice(0, 300)})
+    }).then(function(res){
+      if(!res.ok) return res.json().then(function(e){ throw new Error(e && e.message || res.status); });
+      return res.json();
+    }).then(function(){
+      back(); $("comment").value = ""; load(false);
+    }).catch(function(err){
+      alert("No se pudo enviar la respuesta: " + err.message + "\nProbá de nuevo o escribinos por WhatsApp.");
+    }).then(function(){ $("btnsend").disabled = false; $("btnback").disabled = false; });
+  }
+  $("btnyes").addEventListener("click", function(){ ask("aprobado"); });
+  $("btnno").addEventListener("click", function(){ ask("rechazado"); });
+  $("btnback").addEventListener("click", back);
+  $("btnsend").addEventListener("click", send);
 
   function load(first){
     if(!/^[A-Za-z0-9_-]{12,64}$/.test(token)){
