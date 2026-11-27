@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0E2A47">
+<title>Pedir turno</title>
+<style>
+  :root{--ink:#14202E;--soft:#5B6B7D;--line:#E3E9F0;--bg:#F3F6FA;--card:#fff;--brand:#0E2A47;--accent:#1F8FFF;--ok:#16A36A;--bad:#D64545}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+  header{background:linear-gradient(135deg,#0E2A47,#16406B);color:#fff;padding:20px 18px 60px;text-align:center}
+  header img{display:none;max-height:54px;max-width:160px;margin:0 auto 8px;border-radius:10px;background:#fff;padding:4px}
+  header b{display:block;font-size:20px} header small{display:block;font-size:12.5px;opacity:.85;margin-top:4px;line-height:1.4}
+  main{max-width:560px;margin:-44px auto 0;padding:0 14px 40px}
+  .card{background:var(--card);border-radius:18px;box-shadow:0 8px 26px rgba(14,42,71,.10);padding:18px;margin-bottom:14px}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--soft);margin:0 0 10px}
+  .step{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;margin-right:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-size:14.5px;cursor:pointer;color:var(--ink)}
+  .chip.on{border-color:var(--accent);background:#E8F2FF;color:#0B5FC1;font-weight:700}
+  .chip:disabled{opacity:.38;text-decoration:line-through;cursor:default}
+  .days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+  .day{flex:none;width:66px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:8px 4px;text-align:center;font:inherit;cursor:pointer;color:var(--ink)}
+  .day small{display:block;font-size:11.5px;color:var(--soft);text-transform:capitalize} .day b{display:block;font-size:20px}
+  .day.on{border-color:var(--accent);background:#E8F2FF} .day.full{opacity:.4}
+  .hours{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  .hours .chip{text-align:center;padding:10px 4px}
+  input,textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+  label{display:block;font-size:13px;color:var(--soft);margin:12px 0 5px}
+  textarea{min-height:76px;resize:vertical}
+  .send{width:100%;border:0;border-radius:16px;padding:17px;font:inherit;font-size:17px;font-weight:700;color:#fff;background:var(--ok);margin-top:16px;cursor:pointer}
+  .send:disabled{background:#9FB3C8}
+  .muted{color:var(--soft);font-size:13.5px;line-height:1.45;margin:6px 0 0}
+  .err{color:var(--bad);font-size:14px;margin-top:10px;min-height:1em}
+  .center{text-align:center}
+  .done .big{font-size:46px;line-height:1} .done h1{font-size:21px;margin:10px 0 6px}
+  .sum{background:#F6F9FC;border-radius:14px;padding:12px 14px;text-align:left;margin:14px 0;font-size:15px;line-height:1.6}
+  .wa{display:flex;align-items:center;justify-content:center;gap:8px;background:#25D366;color:#fff;text-decoration:none;border-radius:16px;padding:15px;font-weight:700;font-size:16px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><img id="logo" alt=""><b id="shop">Pedir turno</b><small id="shopinfo"></small></header>
+<main>
+  <section class="card" id="loading"><p class="muted">Cargando horarios…</p></section>
+  <section class="card center" id="problem" hidden><h1 id="ptitle" style="font-size:19px"></h1><p class="muted" id="ptext"></p></section>
+  <div id="app" hidden>
+    <section class="card">
+      <h2><span class="step">1</span>¿Qué equipo traés?</h2>
+      <div class="chips" id="tipos"></div>
+      <label for="modelo">Marca y modelo</label>
+      <input id="modelo" maxlength="80" placeholder="Ej.: Samsung A15, Lenovo IdeaPad 3">
+      <label for="problema">¿Qué le pasa?</label>
+      <textarea id="problema" maxlength="500" placeholder="Contanos la falla con tus palabras"></textarea>
+    </section>
+    <section class="card">
+      <h2><span class="step">2</span>Elegí día y hora</h2>
+      <div class="days" id="days"></div>
+      <div class="hours" id="hours"></div>
+      <p class="muted" id="hint"></p>
+    </section>
+    <section class="card">
+      <h2><span class="step">3</span>Tus datos</h2>
+      <label for="nombre">Nombre y apellido</label>
+      <input id="nombre" maxlength="80" autocomplete="name">
+      <label for="tel">WhatsApp</label>
+      <input id="tel" maxlength="30" inputmode="tel" autocomplete="tel" placeholder="Ej.: 381 555-1234">
+      <button class="send" id="send" type="button" disabled>Reservar turno</button>
+      <div class="err" id="err"></div>
+      <p class="muted" id="extra"></p>
+    </section>
+  </div>
+  <section class="card center done" id="done" hidden>
+    <div class="big">✅</div>
+    <h1>¡Turno reservado!</h1>
+    <div class="sum" id="sum"></div>
+    <p class="muted">Te vamos a escribir por WhatsApp para confirmarlo. Si no podés venir, avisanos.</p>
+    <p style="margin-top:14px"><a class="wa" id="wa" target="_blank" rel="noopener" hidden>Escribirnos por WhatsApp</a></p>
+  </section>
+</main>
+<script>
+(function(){
+  "use strict";
+  var SUPABASE_URL = "https://ikysdlnwwmceamrljkku.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_BRUuB_rNzuZPzofsjN_Bdw_IVaqTyoN";
+  var DIAS = ["dom","lun","mar","mié","jue","vie","sáb"], DIAS_L = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+  var $ = function(id){ return document.getElementById(id); };
+  var slug = new URLSearchParams(location.search).get("n") || "";
+  var CONF = null, TAKEN = {}, sel = {tipo: "", dia: "", hora: ""};
+
+  function show(id){ ["loading","problem","app","done"].forEach(function(x){ $(x).hidden = (x !== id); }); }
+  function problem(t, p){ $("ptitle").textContent = t; $("ptext").textContent = p; show("problem"); }
+  function rpc(name, args){
+    return fetch(SUPABASE_URL + "/rest/v1/rpc/" + name, {method: "POST", cache: "no-store",
+      headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json"},
+      body: JSON.stringify(args)}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+  function dd(iso){ var p = iso.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function free(d, h){ return (CONF.cupo || 1) - (TAKEN[d + " " + h] || 0); }
+  function b64(bytes){ var s = "", CH = 0x8000; for(var i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH)); return btoa(s); }
+  function unb64(s){ var b = atob(s), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+
+  // Cifrado: clave AES al azar para los datos y esa clave cifrada con la clave pública del negocio (RSA-OAEP).
+  function seal(obj){
+    return crypto.subtle.importKey("spki", unb64(CONF.pub), {name: "RSA-OAEP", hash: "SHA-256"}, false, ["encrypt"])
+    .then(function(pub){
+      return crypto.subtle.generateKey({name: "AES-GCM", length: 256}, true, ["encrypt"]).then(function(k){
+        var iv = crypto.getRandomValues(new Uint8Array(12));
+        return Promise.all([crypto.subtle.exportKey("raw", k),
+          crypto.subtle.encrypt({name: "AES-GCM", iv: iv}, k, new TextEncoder().encode(JSON.stringify(obj)))])
+        .then(function(r){ return crypto.subtle.encrypt({name: "RSA-OAEP"}, pub, r[0]).then(function(wrapped){
+          var w = new Uint8Array(wrapped), ct = new Uint8Array(r[1]), all = new Uint8Array(w.length + 12 + ct.length);
+          all.set(w, 0); all.set(iv, w.length); all.set(ct, w.length + 12); return b64(all); }); });
+      });
+    });
+  }
+
+  function check(){
+    var ok = sel.tipo && sel.dia && sel.hora && $("nombre").value.trim().length >= 3 && $("tel").value.replace(/\D/g, "").length >= 8;
+    $("send").disabled = !ok;
+  }
+  function renderTipos(){
+    var box = $("tipos"); box.textContent = "";
+    (CONF.tipos || []).forEach(function(t){
+      var b = el("button", "chip" + (sel.tipo === t ? " on" : ""), t); b.type = "button";
+      b.onclick = function(){ sel.tipo = t; renderTipos(); check(); }; box.appendChild(b);
+    });
+  }
+  function renderDays(){
+    var box = $("days"); box.textContent = "";
+    var avail = (CONF.slots || []).filter(function(s){ return s.h.some(function(h){ return free(s.d, h) > 0; }); });
+    if(!avail.length){ $("hint").textContent = "No quedan turnos libres en los próximos días. Escribinos por WhatsApp."; return; }
+    if(!sel.dia || !avail.some(function(s){ return s.d === sel.dia; })) sel.dia = avail[0].d;
+    (CONF.slots || []).forEach(function(s){
+      var d = dd(s.d), any = s.h.some(function(h){ return free(s.d, h) > 0; });
+      var b = el("button", "day" + (sel.dia === s.d ? " on" : "") + (any ? "" : " full")); b.type = "button"; b.disabled = !any;
+      b.appendChild(el("small", null, DIAS[d.getDay()])); b.appendChild(el("b", null, String(d.getDate())));
+      b.appendChild(el("small", null, d.toLocaleDateString("es-AR", {month: "short"}).replace(".", "")));
+      b.onclick = function(){ sel.dia = s.d; sel.hora = ""; renderDays(); check(); };
+      box.appendChild(b);
+    });
+    var hb = $("hours"); hb.textContent = "";
+    var day = (CONF.slots || []).filter(function(s){ return s.d === sel.dia; })[0];
+    (day ? day.h : []).forEach(function(h){
+      var b = el("button", "chip" + (sel.hora === h ? " on" : ""), h); b.type = "button"; b.disabled = free(sel.dia, h) <= 0;
+      b.onclick = function(){ sel.hora = h; renderDays(); check(); }; hb.appendChild(b);
+    });
+    var d = dd(sel.dia);
+    $("hint").textContent = sel.hora ? "Elegiste el " + DIAS_L[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1) + " a las " + sel.hora + "." :
+      "Tocá un horario libre. Los tachados ya están tomados.";
+  }
+  function load(){
+    return rpc("sg_turnos_info", {p_slug: slug}).then(function(r){
+      if(!r || !r.config){ problem("Turnos no disponibles", "Este negocio no está tomando turnos online en este momento."); return false; }
+      CONF = r.config; TAKEN = {};
+      (r.ocupados || []).forEach(function(o){ TAKEN[o.d + " " + o.h] = o.n; });
+      $("shop").textContent = CONF.nombre || "Pedir turno";
+      $("shopinfo").textContent = [CONF.direccion, CONF.horario].filter(Boolean).join(" · ");
+      if(CONF.logo && /^data:image\//.test(CONF.logo)){ $("logo").src = CONF.logo; $("logo").style.display = "block"; }
+      document.title = "Pedir turno · " + (CONF.nombre || "");
+      $("extra").textContent = CONF.texto || "";
+      return true;
+    });
+  }
+
+  ["nombre", "tel"].forEach(function(id){ $(id).addEventListener("input", check); });
+  $("send").addEventListener("click", function(){
+    $("send").disabled = true; $("err").textContent = "";
+    var data = {v: 1, nombre: $("nombre").value.trim(), telefono: $("tel").value.trim(), tipo: sel.tipo,
+                modelo: $("modelo").value.trim(), problema: $("problema").value.trim()};
+    seal(data).then(function(datos){ return rpc("sg_turno_reservar", {p_slug: slug, p_dia: sel.dia, p_hora: sel.hora, p_datos: datos}); })
+    .then(function(r){
+      if(r && r.ok){
+        var d = dd(sel.dia);
+        $("sum").innerHTML = "";
+        [["Día", DIAS_L[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1)], ["Hora", sel.hora],
+         ["Equipo", (sel.tipo + " " + data.modelo).trim()], ["Lugar", CONF.direccion || CONF.nombre]].forEach(function(p){
+          if(!p[1]) return; var line = el("div"); line.appendChild(el("b", null, p[0] + ": ")); line.appendChild(document.createTextNode(p[1])); $("sum").appendChild(line); });
+        if(CONF.whatsapp){ $("wa").href = "https://wa.me/" + CONF.whatsapp + "?text=" + encodeURIComponent("Hola! Reservé un turno para el " +
+          d.getDate() + "/" + (d.getMonth() + 1) + " a las " + sel.hora + " (" + data.nombre + ")."); $("wa").hidden = false; }
+        show("done"); window.scrollTo(0, 0); return;
+      }
+      var e = r && r.error;
+      $("err").textContent = e === "ocupado" ? "Ese horario se acaba de ocupar. Elegí otro." :
+        e === "horario" ? "Ese horario ya no está disponible. Elegí otro." : "No se pudo reservar. Probá de nuevo.";
+      sel.hora = ""; return load().then(function(){ renderDays(); check(); });
+    })
+    .catch(function(){ $("err").textContent = "Sin conexión. Probá de nuevo."; check(); });
+  });
+
+  if(!/^[A-Za-z0-9_-]{6,40}$/.test(slug)){ problem("Link incompleto", "Pedile al negocio el link para sacar turno."); return; }
+  if(!window.crypto || !crypto.subtle){ problem("Navegador no compatible", "Abrí el link con Chrome o Safari actualizado."); return; }
+  load().then(function(ok){ if(!ok) return; renderTipos(); renderDays(); show("app"); })
+    .catch(function(){ problem("No pudimos cargar los turnos", "Revisá tu conexión a internet y volvé a intentar."); });
+})();
+</script>
+</body>
+</html>
