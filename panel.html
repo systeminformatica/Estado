@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0E2A47">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Mi negocio</title>
+<style>
+  :root{--ink:#14202E;--soft:#5B6B7D;--line:#E3E9F0;--bg:#F3F6FA;--card:#fff;--brand:#0E2A47;--accent:#1F8FFF;
+        --ok:#16A36A;--wait:#E59A0B;--bad:#D64545}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  header{background:linear-gradient(135deg,#0E2A47,#16406B);color:#fff;padding:16px 16px 12px;position:sticky;top:0;z-index:5}
+  .hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:760px;margin:0 auto}
+  .hname{font-weight:800;font-size:18px}.hsub{font-size:12px;opacity:.8;margin-top:2px}
+  .hbtn{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer}
+  nav{display:flex;gap:6px;max-width:760px;margin:12px auto 0;overflow-x:auto;scrollbar-width:none}
+  nav button{flex:none;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  nav button.on{background:#fff;color:var(--brand)}
+  main{max-width:760px;margin:0 auto;padding:14px 12px 40px}
+  .card{background:var(--card);border-radius:16px;box-shadow:0 6px 20px rgba(14,42,71,.08);padding:16px;margin-bottom:12px}
+  h2{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--soft);margin:0 0 8px}
+  .big{font-size:30px;font-weight:800;letter-spacing:-.5px}
+  .muted{color:var(--soft);font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.g3{grid-template-columns:repeat(3,1fr)}
+  .kpi{background:var(--bg);border-radius:12px;padding:10px 12px}.kpi b{display:block;font-size:18px;margin-top:2px}
+  .rows{list-style:none;margin:0;padding:0}
+  .rows li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .rows li:last-child{border-bottom:0}.rows span{color:var(--soft)}
+  .item{padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
+  .itop{display:flex;justify-content:space-between;gap:10px;font-weight:700}.itop span:last-child{white-space:nowrap}
+  .isub{color:var(--soft);font-size:13px;margin-top:3px;line-height:1.4;white-space:pre-line}
+  .tag{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;margin-right:6px;background:#EEF2F7;color:var(--soft)}
+  .t-ok{background:#E6F6EE;color:var(--ok)}.t-wait{background:#FFF4E0;color:#B57400}.t-bad{background:#FDECEC;color:var(--bad)}.t-blue{background:#E8F2FF;color:#1167C9}
+  .bars{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:6px}
+  .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10.5px;color:var(--soft)}
+  .bar i{display:block;width:100%;background:var(--accent);border-radius:6px 6px 2px 2px;min-height:2px}
+  .bar.today i{background:var(--ok)}
+  input.search,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;background:#fff}
+  .filters{display:flex;gap:8px;margin-bottom:10px}.filters select{width:auto;flex:none}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink)}
+  .chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  a.wa{color:#14935A;font-weight:700;text-decoration:none}
+  .vs{font-size:12.5px;font-weight:700}.up{color:var(--ok)}.down{color:var(--bad)}
+  /* PIN */
+  .lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#0E2A47,#1C4E80)}
+  .lockbox{background:#fff;border-radius:20px;padding:26px 22px;width:100%;max-width:360px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .lockbox h1{font-size:20px;margin:6px 0 4px}.lockbox p{color:var(--soft);font-size:14px;margin:0 0 16px;line-height:1.45}
+  .pin{width:100%;font-size:28px;letter-spacing:10px;text-align:center;border:2px solid var(--line);border-radius:14px;padding:12px}
+  .pin:focus{outline:none;border-color:var(--accent)}
+  .go{width:100%;margin-top:14px;border:0;border-radius:14px;padding:14px;background:var(--accent);color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+  .go:disabled{opacity:.6}
+  .remember{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;font-size:13.5px;color:var(--soft)}
+  .err{color:var(--bad);font-weight:700;font-size:14px;margin-top:10px;min-height:18px}
+  .lockicon{width:54px;height:54px;border-radius:16px;background:#E8F2FF;display:grid;place-items:center;margin:0 auto;font-size:26px}
+  [hidden]{display:none!important}
+  .editbtn{border:0;background:#E8F2FF;color:#1167C9;font:inherit;font-weight:800;font-size:13px;border-radius:10px;padding:7px 12px;margin-top:8px;cursor:pointer}
+  .sheetbg{position:fixed;inset:0;background:rgba(10,20,35,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px 16px 22px;max-height:92vh;overflow:auto}
+  .sheet h3{margin:0 0 2px;font-size:18px}.sheet label{display:block;font-size:13px;font-weight:700;color:var(--soft);margin:12px 0 5px}
+  .sheet textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:15px}
+  .sheet input[type=date],.sheet input[type=password]{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px}
+  .sheetbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .sheetbtns button{border:0;border-radius:12px;padding:13px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+  .send{background:var(--accent);color:#fff}.cancel{background:#EEF2F7;color:var(--ink)}
+  .notice{background:#FFF8E6;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:10px;line-height:1.4}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#14202E;color:#fff;border-radius:12px;padding:12px 16px;font-size:14px;z-index:30;max-width:92%;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+</style>
+</head>
+<body>
+<div class="lock" id="lock">
+  <div class="lockbox">
+    <div class="lockicon">🔒</div>
+    <h1>Mi negocio</h1>
+    <p id="lockmsg">Escribí tu PIN para ver la caja, las ventas y las órdenes.</p>
+    <input class="pin" id="pin" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="••••">
+    <button class="go" id="go">Entrar</button>
+    <label class="remember"><input type="checkbox" id="remember"> Recordar en este dispositivo</label>
+    <div class="err" id="err"></div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div class="hrow">
+      <div><div class="hname" id="hname">Mi negocio</div><div class="hsub" id="hsub"></div></div>
+      <div><button class="hbtn" id="reload">↻ Actualizar</button> <button class="hbtn" id="logout">Salir</button></div>
+    </div>
+    <nav id="tabs">
+      <button data-t="hoy" class="on">Hoy</button><button data-t="ventas">Ventas</button>
+      <button data-t="ordenes">Órdenes</button><button data-t="mes">Mes</button><button data-t="clientes">Clientes</button>
+    </nav>
+  </header>
+  <main id="main"></main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var SUPABASE_URL = "https://ikysdlnwwmceamrljkku.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_BRUuB_rNzuZPzofsjN_Bdw_IVaqTyoN";
+  var $ = function(id){ return document.getElementById(id); };
+  var parts = (location.hash || "").replace(/^#/, "").split(".");
+  var PANEL = parts[0] || "", KEY = parts[1] || "";
+  var pin = "", pinCambios = "", D = null, tab = "hoy", state = {ventasDias: "7", q: "", st: "activas", cq: ""};
+  var pendingUntil = 0, pendingCount = 0, baseChanges = 0;
+  var STORE = "sg_panel_pin_" + PANEL;
+
+  function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+  function money(v){ return "$ " + Number(v || 0).toLocaleString("es-AR", {maximumFractionDigits: 0}); }
+  function day(s){ if(!s) return ""; var p = String(s).slice(0,10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] : s; }
+  function hour(s){ return String(s || "").slice(11, 16); }
+  function card(title){ var c = el("section", "card"); if(title) c.appendChild(el("h2", null, title)); return c; }
+  function rowsList(pairs){ var ul = el("ul", "rows"); pairs.forEach(function(p){ if(p == null) return; var li = el("li"); li.appendChild(el("span", null, p[0])); li.appendChild(el("b", null, p[1])); ul.appendChild(li); }); return ul; }
+  function wa(phone){
+    var d = String(phone || "").replace(/\D/g, ""); if(!d) return null;
+    if(d.indexOf("54") !== 0){ d = d.replace(/^0/, ""); d = "549" + d; } else if(d.indexOf("549") !== 0){ d = "549" + d.slice(2); }
+    var a = el("a", "wa", phone); a.href = "https://wa.me/" + d; a.target = "_blank"; a.rel = "noopener"; return a;
+  }
+  function statusTag(s){
+    var l = String(s || "").toLowerCase(), cls = "t-blue";
+    if(l.indexOf("listo") === 0) cls = "t-ok"; else if(l.indexOf("esperando") === 0) cls = "t-wait";
+    else if(l === "cancelado") cls = "t-bad"; else if(l === "entregado") cls = "";
+    return el("span", "tag " + cls, s);
+  }
+
+  // ---------------- descifrar ----------------
+  function b64bytes(s){ var bin = atob(s), out = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+  function keyBytes(k){ k = k.replace(/-/g, "+").replace(/_/g, "/"); while(k.length % 4) k += "="; return b64bytes(k); }
+  async function decrypt(text){
+    var blob = b64bytes(text);
+    var key = await crypto.subtle.importKey("raw", keyBytes(KEY), {name: "AES-GCM"}, false, ["decrypt"]);
+    var raw = await crypto.subtle.decrypt({name: "AES-GCM", iv: blob.slice(0, 12)}, key, blob.slice(12));
+    var stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate"));
+    return JSON.parse(await new Response(stream).text());
+  }
+
+  // ---------------- entrar ----------------
+  async function fetchData(p){
+    var res = await fetch(SUPABASE_URL + "/rest/v1/rpc/sg_panel_leer", {
+      method: "POST", cache: "no-store",
+      headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json"},
+      body: JSON.stringify({p_panel: PANEL, p_pin: p})
+    });
+    if(!res.ok) throw new Error("conexion");
+    return res.json();
+  }
+  async function login(p, silent){
+    $("err").textContent = ""; $("go").disabled = true;
+    try{
+      var r = await fetchData(p);
+      if(!r || !r.ok){
+        if(silent){ try{ localStorage.removeItem(STORE); }catch(e){} }
+        var msg = "No se pudo entrar.";
+        if(r && r.error === "pin") msg = "PIN incorrecto. Te quedan " + r.quedan + " intentos.";
+        else if(r && r.error === "bloqueado") msg = "Demasiados intentos. Probá de nuevo en " + r.minutos + " minutos.";
+        else if(r && r.error === "no_existe") msg = "Este link ya no está activo. Pedí el link nuevo desde el programa.";
+        $("err").textContent = msg; return;
+      }
+      D = await decrypt(r.datos); D._actualizado = r.actualizado; pin = p;
+      if($("remember").checked){ try{ localStorage.setItem(STORE, p); }catch(e){} }
+      $("lock").hidden = true; $("app").hidden = false; render();
+    }catch(e){
+      $("err").textContent = e.message === "conexion" ? "Sin conexión. Revisá internet y probá de nuevo." :
+        "No se pudieron abrir los datos. Revisá que el link esté completo.";
+    }finally{ $("go").disabled = false; }
+  }
+  async function reload(){
+    try{
+      var r = await fetchData(pin);
+      if(r && r.ok){
+        D = await decrypt(r.datos); D._actualizado = r.actualizado;
+        var now = (D.cambios || []).length ? D.cambios[0].f + D.cambios.length : "";
+        if(pendingCount && now !== baseChanges){ pendingCount = 0; pendingUntil = 0; toast("✓ La PC del local recibió los cambios."); }
+        render();
+      }
+      else { logout(); }
+    }catch(e){ /* sin conexión: queda lo último */ }
+  }
+  function logout(){ try{ localStorage.removeItem(STORE); }catch(e){} pin = ""; pinCambios = ""; D = null; $("app").hidden = true; $("lock").hidden = false; $("pin").value = ""; }
+
+  // ---------------- pantallas ----------------
+  function ago(iso){
+    var d = new Date(iso); if(isNaN(d)) return "";
+    var m = Math.round((Date.now() - d.getTime()) / 60000);
+    if(m < 2) return "recién"; if(m < 60) return "hace " + m + " min";
+    var h = Math.round(m / 60); return h < 24 ? "hace " + h + " h" : d.toLocaleString("es-AR");
+  }
+  function render(){
+    $("hname").textContent = D.negocio || "Mi negocio";
+    $("hsub").textContent = "Actualizado " + ago(D._actualizado || D.generado) + (D.edita ? " · cambios en órdenes con PIN" : " · solo lectura");
+    document.title = D.negocio || "Mi negocio";
+    Array.prototype.forEach.call($("tabs").children, function(b){ b.className = b.dataset.t === tab ? "on" : ""; });
+    var m = $("main"); m.textContent = "";
+    ({hoy: hoy, ventas: ventas, ordenes: ordenes, mes: mes, clientes: clientes})[tab](m);
+  }
+
+  function hoy(m){
+    var cj = D.caja || {}, c1 = card("Cobrado hoy");
+    c1.appendChild(el("div", "big", money(cj.balance)));
+    var med = D.medios || {}, keys = Object.keys(med);
+    if(keys.length) c1.appendChild(rowsList(keys.map(function(k){ return [k, money(med[k])]; })));
+    else c1.appendChild(el("p", "muted", "Todavía no hubo cobros hoy."));
+    m.appendChild(c1);
+
+    var c2 = card("Caja de hoy");
+    var g = el("div", "grid");
+    [["Estado", cj.estado ? cj.estado.charAt(0).toUpperCase() + cj.estado.slice(1) : "—"],
+     ["Efectivo en caja", money(cj.cash_available)], ["Ventas", money(cj.sales)], ["Reparaciones", money(cj.repairs)],
+     ["Cobros de cuentas", money(cj.account_collections)], ["Egresos", money(cj.expenses)]].forEach(function(k){
+      var d = el("div", "kpi"); d.appendChild(el("span", "muted", k[0])); d.appendChild(el("b", null, k[1])); g.appendChild(d); });
+    c2.appendChild(g);
+    if(cj.opening != null) c2.appendChild(el("p", "muted", "Fondo inicial: " + money(cj.opening)));
+    m.appendChild(c2);
+
+    var c3 = card("Últimos 7 días"), bars = el("div", "bars"), mx = 1;
+    (D.dias || []).forEach(function(x){ mx = Math.max(mx, x.t || 0); });
+    (D.dias || []).forEach(function(x, i, arr){
+      var b = el("div", "bar" + (i === arr.length - 1 ? " today" : "")), bar = el("i");
+      bar.style.height = Math.max(2, Math.round((x.t || 0) / mx * 70)) + "px"; bar.title = money(x.t);
+      b.appendChild(el("small", null, x.t ? Math.round(x.t / 1000) + "k" : "0")); b.appendChild(bar); b.appendChild(el("span", null, day(x.d)));
+      bars.appendChild(b); });
+    c3.appendChild(bars); m.appendChild(c3);
+
+    var today = D.hoy, mov = [];
+    (D.ventas || []).forEach(function(v){ if(v.f.slice(0,10) === today) mov.push({h: hour(v.f), t: "Venta #" + v.id, s: v.c + " · " + v.m + (v.i ? " · " + v.i : ""), m: money(v.t)}); });
+    (D.cobros || []).forEach(function(p){ if(p.f.slice(0,10) === today) mov.push({h: hour(p.f), t: "Cobro orden " + p.o, s: p.c + " · " + p.e + " · " + p.m, m: money(p.t)}); });
+    (D.egresos || []).forEach(function(e){ if(e.f.slice(0,10) === today) mov.push({h: hour(e.f), t: "Egreso: " + e.k, s: e.m + (e.n ? " · " + e.n : ""), m: "− " + money(e.t)}); });
+    mov.sort(function(a, b){ return a.h < b.h ? 1 : -1; });
+    var c4 = card("Movimientos de hoy (" + mov.length + ")");
+    if(!mov.length) c4.appendChild(el("p", "muted", "Sin movimientos todavía."));
+    mov.forEach(function(x){ var it = el("div", "item"), top = el("div", "itop");
+      top.appendChild(el("span", null, x.h + "  " + x.t)); top.appendChild(el("span", null, x.m));
+      it.appendChild(top); it.appendChild(el("div", "isub", x.s)); c4.appendChild(it); });
+    m.appendChild(c4);
+  }
+
+  function ventas(m){
+    var f = el("div", "filters"), sel = el("select");
+    [["1", "Hoy"], ["7", "Últimos 7 días"], ["30", "Últimos 30 días"]].forEach(function(o){ var op = el("option", null, o[1]); op.value = o[0]; sel.appendChild(op); });
+    sel.value = state.ventasDias; sel.onchange = function(){ state.ventasDias = sel.value; render(); };
+    var q = el("input", "search"); q.placeholder = "Buscar cliente o producto"; q.value = state.q;
+    q.oninput = function(){ state.q = q.value; draw(); };
+    f.appendChild(sel); f.appendChild(q); m.appendChild(f);
+    var box = el("div"); m.appendChild(box);
+    function draw(){
+      box.textContent = "";
+      var lim = new Date(D.hoy + "T00:00:00"); lim.setDate(lim.getDate() - (Number(state.ventasDias) - 1));
+      var limS = lim.toISOString().slice(0, 10), qq = state.q.trim().toLowerCase();
+      var vs = (D.ventas || []).filter(function(v){ return v.f.slice(0,10) >= limS && (!qq || (v.c + " " + v.i + " " + v.m).toLowerCase().indexOf(qq) >= 0); });
+      var cs = (D.cobros || []).filter(function(p){ return p.f.slice(0,10) >= limS && (!qq || (p.c + " " + p.e + " " + p.o).toLowerCase().indexOf(qq) >= 0); });
+      var tv = vs.reduce(function(a, v){ return a + v.t; }, 0), tc = cs.reduce(function(a, p){ return a + p.t; }, 0);
+      var c0 = card(null), g = el("div", "grid");
+      [["Ventas (" + vs.length + ")", money(tv)], ["Cobros de reparaciones (" + cs.length + ")", money(tc)]].forEach(function(k){
+        var d = el("div", "kpi"); d.appendChild(el("span", "muted", k[0])); d.appendChild(el("b", null, k[1])); g.appendChild(d); });
+      c0.appendChild(g); box.appendChild(c0);
+      var c1 = card("Ventas");
+      if(!vs.length) c1.appendChild(el("p", "muted", "No hay ventas en este período."));
+      vs.forEach(function(v){ var it = el("div", "item"), top = el("div", "itop");
+        top.appendChild(el("span", null, "#" + v.id + " · " + v.c)); top.appendChild(el("span", null, money(v.t)));
+        it.appendChild(top); it.appendChild(el("div", "isub", day(v.f) + " " + hour(v.f) + " · " + v.m + (v.v ? " · " + v.v : "") + (v.i ? "\n" + v.i : "")));
+        c1.appendChild(it); });
+      box.appendChild(c1);
+      var c2 = card("Cobros de reparaciones");
+      if(!cs.length) c2.appendChild(el("p", "muted", "No hay cobros en este período."));
+      cs.forEach(function(p){ var it = el("div", "item"), top = el("div", "itop");
+        top.appendChild(el("span", null, "Orden " + p.o + " · " + p.c)); top.appendChild(el("span", null, money(p.t)));
+        it.appendChild(top); it.appendChild(el("div", "isub", day(p.f) + " " + hour(p.f) + " · " + p.m + " · " + p.e)); c2.appendChild(it); });
+      box.appendChild(c2);
+    }
+    draw();
+  }
+
+  function ordenes(m){
+    var os = D.ordenes || [], groups = {activas: 0}, order = ["activas"];
+    os.forEach(function(o){ var l = o.s.toLowerCase(); if(l !== "entregado" && l !== "cancelado") groups.activas++;
+      if(!(o.s in groups)){ groups[o.s] = 0; order.push(o.s); } groups[o.s]++; });
+    var chips = el("div", "chips");
+    order.forEach(function(k){ var b = el("button", "chip" + (state.st === k ? " on" : ""), (k === "activas" ? "En el taller" : k) + " (" + groups[k] + ")");
+      b.onclick = function(){ state.st = k; render(); }; chips.appendChild(b); });
+    m.appendChild(chips);
+    if(pendingCount && Date.now() < pendingUntil){
+      m.appendChild(el("div", "notice", "📤 " + pendingCount + (pendingCount === 1 ? " cambio enviado" : " cambios enviados") +
+        ". Se aplican cuando la PC del local los recibe (unos 30 segundos, con el programa abierto)."));
+    }
+    var ch = D.cambios || [];
+    if(ch.length){
+      var cc = card("Últimos cambios desde el celular");
+      ch.slice(0, 5).forEach(function(x){ var it = el("div", "item"), top = el("div", "itop");
+        top.appendChild(el("span", null, x.x)); top.appendChild(el("span", x.e === "aplicado" ? "up" : "down", x.e === "aplicado" ? "✓ Aplicado" : "✕ Rechazado"));
+        it.appendChild(top); it.appendChild(el("div", "isub", day(x.f) + " " + hour(x.f) + (x.m ? " · " + x.m : ""))); cc.appendChild(it); });
+      m.appendChild(cc);
+    }
+    var list = os.filter(function(o){ var l = o.s.toLowerCase();
+      return state.st === "activas" ? (l !== "entregado" && l !== "cancelado") : o.s === state.st; });
+    var c = card(null);
+    if(!list.length) c.appendChild(el("p", "muted", "No hay órdenes en este grupo."));
+    list.forEach(function(o){
+      var it = el("div", "item"), top = el("div", "itop");
+      top.appendChild(el("span", null, "N.º " + o.n + " · " + (o.e || "Equipo")));
+      top.appendChild(el("span", null, o.sal > 0 ? "Saldo " + money(o.sal) : (o.t ? "Pagado" : "")));
+      it.appendChild(top);
+      var sub = el("div", "isub"); sub.appendChild(statusTag(o.s));
+      var late = o.pr && o.pr < D.hoy && ["entregado", "cancelado"].indexOf(o.s.toLowerCase()) < 0 && o.s.toLowerCase().indexOf("listo") !== 0;
+      if(late) sub.appendChild(el("span", "tag t-bad", "Atrasada"));
+      sub.appendChild(document.createTextNode(o.c + " · "));
+      var w = wa(o.tel); if(w){ sub.appendChild(w); sub.appendChild(document.createTextNode(" · ")); }
+      sub.appendChild(document.createTextNode("Ingresó " + day(o.in) + (o.d != null ? " (" + o.d + " días)" : "") +
+        (o.pr ? " · Prometida " + day(o.pr) : "") + (o.tec ? " · " + o.tec : "") + (o.f ? "\n" + o.f : "") +
+        (o.t ? "\nTotal " + money(o.t) + " · Pagado " + money(o.p) : "")));
+      it.appendChild(sub);
+      if(D.edita && ["entregado", "cancelado"].indexOf(o.s.toLowerCase()) < 0){
+        var eb = el("button", "editbtn", "✎ Cambiar"); eb.onclick = function(){ editSheet(o); }; it.appendChild(eb);
+      }
+      c.appendChild(it);
+    });
+    m.appendChild(c);
+  }
+
+  // ---------------- 72: cambiar una orden desde el celular ----------------
+  function toast(text){ var t = el("div", "toast", text); document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 4200); }
+  async function encryptCmd(obj){
+    var key = await crypto.subtle.importKey("raw", keyBytes(KEY), {name: "AES-GCM"}, false, ["encrypt"]);
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var ct = new Uint8Array(await crypto.subtle.encrypt({name: "AES-GCM", iv: iv}, key, new TextEncoder().encode(JSON.stringify(obj))));
+    var all = new Uint8Array(12 + ct.length); all.set(iv, 0); all.set(ct, 12);
+    var bin = ""; for(var i = 0; i < all.length; i++) bin += String.fromCharCode(all[i]);
+    return btoa(bin);
+  }
+  function editSheet(o){
+    var bg = el("div", "sheetbg"), sh = el("div", "sheet");
+    sh.appendChild(el("h3", null, "Orden N.º " + o.n)); sh.appendChild(el("div", "muted", (o.e || "") + " · " + o.c));
+    sh.appendChild(el("label", null, "Estado"));
+    var sel = el("select"); (D.estados || []).forEach(function(s){ var op = el("option", null, s); op.value = s; sel.appendChild(op); });
+    if((D.estados || []).indexOf(o.s) < 0){ var cur = el("option", null, o.s); cur.value = ""; sel.insertBefore(cur, sel.firstChild); }
+    sel.value = (D.estados || []).indexOf(o.s) >= 0 ? o.s : ""; sh.appendChild(sel);
+    sh.appendChild(el("label", null, "Fecha prometida"));
+    var fd = el("input"); fd.type = "date"; fd.value = o.pr || ""; sh.appendChild(fd);
+    sh.appendChild(el("label", null, "Nota para la bitácora (opcional)"));
+    var nt = el("textarea"); nt.maxLength = 500; nt.placeholder = "Ej.: llegó el repuesto"; sh.appendChild(nt);
+    sh.appendChild(el("label", null, "PIN de cambios"));
+    var pc = el("input"); pc.type = "password"; pc.inputMode = "numeric"; pc.maxLength = 8; pc.value = pinCambios; sh.appendChild(pc);
+    var er = el("div", "err"); sh.appendChild(er);
+    var btns = el("div", "sheetbtns"), cancel = el("button", "cancel", "Cancelar"), send = el("button", "send", "Enviar cambio");
+    btns.appendChild(cancel); btns.appendChild(send); sh.appendChild(btns);
+    sh.appendChild(el("p", "muted", "El cambio lo aplica la PC del local (tiene que estar prendida con el programa abierto) y queda anotado en la bitácora de la orden."));
+    bg.appendChild(sh); document.body.appendChild(bg);
+    bg.onclick = function(e){ if(e.target === bg) bg.remove(); };
+    cancel.onclick = function(){ bg.remove(); };
+    send.onclick = async function(){
+      var st = sel.value && sel.value !== o.s ? sel.value : null, f = fd.value && fd.value !== o.pr ? fd.value : null, n = nt.value.trim() || null;
+      if(!st && !f && !n){ er.textContent = "No cambiaste nada."; return; }
+      if(!/^\d{4,8}$/.test(pc.value.trim())){ er.textContent = "Escribí el PIN de cambios (4 a 8 números)."; return; }
+      send.disabled = true; er.textContent = "";
+      try{
+        var datos = await encryptCmd({v: 1, n: o.n, estado: st, fecha: f, nota: n, ts: Date.now()});
+        var res = await fetch(SUPABASE_URL + "/rest/v1/rpc/sg_panel_comando", {method: "POST", cache: "no-store",
+          headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json"},
+          body: JSON.stringify({p_panel: PANEL, p_pin: pin, p_pin_cambios: pc.value.trim(), p_datos: datos})});
+        if(!res.ok) throw new Error("conexion");
+        var r = await res.json();
+        if(!r || !r.ok){
+          var msg = "No se pudo enviar.";
+          if(r && r.error === "pin") msg = "PIN de cambios incorrecto. Te quedan " + r.quedan + " intentos.";
+          else if(r && r.error === "bloqueado") msg = "Demasiados intentos. Probá en " + r.minutos + " minutos.";
+          else if(r && r.error === "sin_permiso") msg = "Los cambios desde el celular no están permitidos en el programa.";
+          else if(r && r.error === "muchos") msg = "Hay muchos cambios esperando. ¿Está prendida la PC del local?";
+          er.textContent = msg; return;
+        }
+        pinCambios = pc.value.trim(); bg.remove();
+        if(!pendingCount || Date.now() > pendingUntil) baseChanges = (D.cambios || []).length ? D.cambios[0].f + D.cambios.length : "";
+        pendingCount++; pendingUntil = Date.now() + 180000; render();
+        toast("Cambio enviado. Se aplica en unos segundos.");
+      }catch(e){ er.textContent = "Sin conexión. Probá de nuevo."; }
+      finally{ send.disabled = false; }
+    };
+  }
+
+  function mes(m){
+    var a = D.mes || {}, b = D.mes_anterior || {};
+    var c1 = card("Este mes (hasta hoy)"), g = el("div", "grid");
+    [["Vendido", a.sold, b.sold], ["Ganancia en ventas", a.sales_profit, b.sales_profit], ["Reparaciones cobradas", a.repairs, b.repairs],
+     ["Resultado del mes", a.result, b.result]].forEach(function(k){
+      var d = el("div", "kpi"); d.appendChild(el("span", "muted", k[0])); d.appendChild(el("b", null, money(k[1])));
+      g.appendChild(d); });
+    c1.appendChild(g);
+    c1.appendChild(rowsList([["Ventas", String(a.sales_count || 0)], ["Margen de ventas", (a.margin_pct || 0) + " %"],
+      ["Costo de mercadería", money(a.cost)], ["Repuestos de reparaciones", money(a.repair_parts)], ["Egresos", money(a.expenses)],
+      a.iva ? ["IVA cobrado (no es ganancia)", money(a.iva)] : null]));
+    m.appendChild(c1);
+    var c2 = card("Más vendidos del mes");
+    if(!(a.top || []).length) c2.appendChild(el("p", "muted", "Sin ventas este mes."));
+    c2.appendChild(rowsList((a.top || []).map(function(p){ return [p.q + " × " + p.n, money(p.t)]; })));
+    m.appendChild(c2);
+    var c3 = card("Mes anterior completo");
+    c3.appendChild(rowsList([["Vendido", money(b.sold)], ["Reparaciones cobradas", money(b.repairs)], ["Resultado", money(b.result)]]));
+    m.appendChild(c3);
+  }
+
+  function clientes(m){
+    var cl = D.clientes || {}, c0 = card(null), g = el("div", "grid g3");
+    [["Clientes", String(cl.total || 0)], ["Con deuda", String(cl.deudores || 0)], ["A cobrar", money(cl.a_cobrar)]].forEach(function(k){
+      var d = el("div", "kpi"); d.appendChild(el("span", "muted", k[0])); d.appendChild(el("b", null, k[1])); g.appendChild(d); });
+    c0.appendChild(g); m.appendChild(c0);
+    var q = el("input", "search"); q.placeholder = "Buscar por nombre o teléfono"; q.value = state.cq;
+    var box = card(null); q.oninput = function(){ state.cq = q.value; draw(); };
+    m.appendChild(q); m.appendChild(el("div", null, " ")); m.appendChild(box);
+    function draw(){
+      box.textContent = "";
+      var qq = state.cq.trim().toLowerCase(), list = (cl.lista || []).slice();
+      list.sort(function(a, b){ return (b.sal || 0) - (a.sal || 0) || (b.u || "").localeCompare(a.u || ""); });
+      list = list.filter(function(x){ return !qq || (x.c + " " + x.tel).toLowerCase().indexOf(qq) >= 0; }).slice(0, 150);
+      if(!list.length) box.appendChild(el("p", "muted", "Sin resultados."));
+      list.forEach(function(x){
+        var it = el("div", "item"), top = el("div", "itop");
+        top.appendChild(el("span", null, x.c)); top.appendChild(el("span", x.sal > 0.009 ? "down" : "", x.sal > 0.009 ? "Debe " + money(x.sal) : ""));
+        it.appendChild(top);
+        var sub = el("div", "isub"), w = wa(x.tel); if(w){ sub.appendChild(w); sub.appendChild(document.createTextNode(" · ")); }
+        sub.appendChild(document.createTextNode(x.o + (x.o === 1 ? " orden" : " órdenes") + (x.u ? " · última " + day(x.u) : "")));
+        it.appendChild(sub); box.appendChild(it);
+      });
+    }
+    draw();
+  }
+
+  // ---------------- arranque ----------------
+  if(!/^[0-9a-f-]{36}$/.test(PANEL) || KEY.length < 40){
+    $("lockmsg").textContent = "El link está incompleto. Abrilo de nuevo desde el QR del programa (Mi Empresa > Ver desde el celular).";
+    $("pin").hidden = true; $("go").hidden = true; return;
+  }
+  if(!window.crypto || !crypto.subtle || typeof DecompressionStream === "undefined"){
+    $("lockmsg").textContent = "Este navegador es muy viejo. Actualizá Chrome o Safari para ver tu negocio.";
+    $("pin").hidden = true; $("go").hidden = true; return;
+  }
+  $("go").onclick = function(){ var p = $("pin").value.trim(); if(/^\d{4,8}$/.test(p)) login(p); else $("err").textContent = "El PIN tiene de 4 a 8 números."; };
+  $("pin").addEventListener("keydown", function(e){ if(e.key === "Enter") $("go").click(); });
+  $("reload").onclick = reload; $("logout").onclick = logout;
+  Array.prototype.forEach.call($("tabs").children, function(b){ b.onclick = function(){ tab = b.dataset.t; render(); window.scrollTo(0, 0); }; });
+  setInterval(function(){ if(pin && !document.hidden) reload(); }, 180000);
+  setInterval(function(){ if(pin && !document.hidden && pendingCount && Date.now() < pendingUntil) reload(); }, 20000);
+  var saved = null; try{ saved = localStorage.getItem(STORE); }catch(e){}
+  if(saved){ $("remember").checked = true; login(saved, true); } else { $("pin").focus(); }
+})();
+</script>
+</body>
+</html>
