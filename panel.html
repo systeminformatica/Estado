@@ -493,6 +493,17 @@
     [["Clientes", String(cl.total || 0)], ["Con deuda", String(cl.deudores || 0)], ["A cobrar", money(cl.a_cobrar)]].forEach(function(k){
       var d = el("div", "kpi"); d.appendChild(el("span", "muted", k[0])); d.appendChild(el("b", null, k[1])); g.appendChild(d); });
     c0.appendChild(g); m.appendChild(c0);
+    var sv = D.satisfaccion;                                     // 74: encuestas
+    if(sv && sv.cantidad){
+      var cs = card("Satisfacción (últimos 30 días)");
+      cs.appendChild(el("div", "big", "★ " + String(sv.promedio).replace(".", ",") + " / 5"));
+      cs.appendChild(el("p", "muted", sv.cantidad + (sv.cantidad === 1 ? " respuesta" : " respuestas")));
+      (sv.ultimas || []).slice(0, 6).forEach(function(x){ var it = el("div", "item"), top = el("div", "itop");
+        top.appendChild(el("span", null, (x.cl || "Cliente") + " · orden " + x.n));
+        top.appendChild(el("span", x.e <= 3 ? "down" : "up", "★".repeat(x.e) + "☆".repeat(5 - x.e)));
+        it.appendChild(top); if(x.c) it.appendChild(el("div", "isub", "«" + x.c + "»")); cs.appendChild(it); });
+      m.appendChild(cs);
+    }
     var q = el("input", "search"); q.placeholder = "Buscar por nombre o teléfono"; q.value = state.cq;
     var box = card(null); q.oninput = function(){ state.cq = q.value; draw(); };
     m.appendChild(q); m.appendChild(el("div", null, " ")); m.appendChild(box);
