@@ -63,6 +63,17 @@
   .answer{display:flex;gap:12px;align-items:flex-start}.answer .dot{width:38px;height:38px;font-size:18px}
   .answer p{margin:2px 0 0;line-height:1.45}
   .a-ok .dot{background:var(--ready)}.a-no .dot{background:var(--bad)}
+  .paybtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#009EE3;color:#fff;text-decoration:none;font-weight:800;font-size:16px;border-radius:14px;padding:15px;margin-top:6px}
+  .banner{border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14.5px;line-height:1.4;font-weight:600}
+  .b-ok{background:#E6F6EE;color:#0E7A4F}.b-wait{background:#FFF4E0;color:#8A5A00}.b-bad{background:#FDECEC;color:#A12C2C}
+  .war{display:flex;gap:12px;align-items:flex-start}.war .shield{font-size:26px;line-height:1}
+  .war b{display:block;font-size:16px}.war p{margin:4px 0 0;color:var(--soft);font-size:13.5px;line-height:1.45}
+  .stars{display:flex;gap:6px;justify-content:center;margin:10px 0 12px}
+  .stars button{border:0;background:none;font-size:38px;line-height:1;cursor:pointer;color:#D5DCE5;padding:0 2px}
+  .stars button.on{color:#F5B301}
+  .gbtn{display:block;text-align:center;background:#fff;color:#1A73E8;border:2px solid #1A73E8;text-decoration:none;font-weight:800;border-radius:14px;padding:13px;margin-top:10px}
+  .gbtn.big{background:#1A73E8;color:#fff}
+  .center{text-align:center}
 </style>
 </head>
 <body>
@@ -102,6 +113,32 @@
 
     <section class="card" id="answered" hidden>
       <div class="answer" id="answerbox"><div class="dot" id="answericon"></div><div><b id="answertitle"></b><p id="answertext"></p></div></div>
+    </section>
+
+    <div class="banner" id="paybanner" hidden></div>
+
+    <section class="card" id="paycard" hidden>
+      <h2>Pagar online</h2>
+      <p class="small" id="paytext" style="margin:0 0 6px"></p>
+      <a class="paybtn" id="paybtn" target="_self" rel="noopener">💳 <span id="paylabel">Pagar con Mercado Pago</span></a>
+      <p class="small">Pagás en la página segura de Mercado Pago (tarjeta, dinero en cuenta o efectivo). Se acredita en la orden en unos minutos.</p>
+    </section>
+
+    <section class="card" id="warcard" hidden>
+      <div class="war"><div class="shield">🛡️</div><div><b id="wartitle"></b><p id="wartext"></p></div></div>
+    </section>
+
+    <section class="card" id="surveycard" hidden>
+      <h2 id="svtitle">¿Cómo te atendimos?</h2>
+      <div id="svask">
+        <div class="stars" id="stars"></div>
+        <textarea id="svcomment" maxlength="500" placeholder="Contanos algo más (opcional)"></textarea>
+        <div class="btns" style="grid-template-columns:1fr"><button class="btn ok" type="button" id="svsend" disabled>Enviar</button></div>
+      </div>
+      <div id="svdone" hidden class="center">
+        <p id="svthanks" style="font-size:15.5px;line-height:1.45;margin:4px 0 0"></p>
+        <a class="gbtn" id="gbtn" target="_blank" rel="noopener" hidden>⭐ Dejar una reseña en Google</a>
+      </div>
     </section>
 
     <section class="card">
@@ -190,8 +227,72 @@
     }
     $("foot").textContent = "Actualizado " + ago(r.actualizado) + (n.telefono ? " · Tel. " + n.telefono : "");
     renderApproval(o);
+    renderExtras(o, n);
     show("content");
   }
+
+  // ---- 74: pago online, garantía y encuesta ----
+  var payParam = new URLSearchParams(location.search).get("pago") || "";
+  var svStars = 0, svSent = 0;
+  function renderExtras(o, n){
+    var pb = $("paybanner");
+    if(payParam && o.saldo > 0){
+      pb.hidden = false;
+      pb.className = "banner " + (payParam === "ok" ? "b-ok" : payParam === "pendiente" ? "b-wait" : "b-bad");
+      pb.textContent = payParam === "ok" ? "✓ ¡Gracias! Recibimos tu pago. En unos minutos se ve acreditado en la orden." :
+                       payParam === "pendiente" ? "Tu pago quedó pendiente. Cuando Mercado Pago lo apruebe, se acredita solo." :
+                       "El pago no se completó. Podés intentarlo de nuevo.";
+    } else if(payParam === "ok" && !(o.saldo > 0)){
+      pb.hidden = false; pb.className = "banner b-ok"; pb.textContent = "✓ Pago acreditado. ¡Gracias!";
+    } else { pb.hidden = true; }
+    if(o.pago_url && o.saldo > 0 && payParam !== "ok"){
+      $("paybtn").href = o.pago_url; $("paylabel").textContent = "Pagar " + money(o.saldo) + " con Mercado Pago";
+      $("paytext").textContent = "Tu equipo está listo. Si querés, pagá el saldo ahora y retirá más rápido.";
+      $("paycard").hidden = false;
+    } else { $("paycard").hidden = true; }
+
+    if(o.garantia && o.garantia.hasta){
+      var hoy = new Date(); hoy.setHours(0,0,0,0);
+      var fin = new Date(o.garantia.hasta + "T00:00:00");
+      var quedan = Math.round((fin - hoy) / 86400000);
+      $("wartitle").textContent = quedan >= 0 ? "Garantía vigente hasta el " + day(o.garantia.hasta) : "La garantía venció el " + day(o.garantia.hasta);
+      $("wartext").textContent = (quedan >= 0 ? "Te quedan " + quedan + (quedan === 1 ? " día" : " días") + " de " + o.garantia.dias + ". " : "") +
+        (n.garantia_txt || "") + (quedan >= 0 ? " Si algo falla, escribinos y traé el equipo con esta orden." : "");
+      $("warcard").hidden = false;
+      $("warcard").style.borderLeft = "5px solid " + (quedan >= 0 ? "var(--ready)" : "var(--line)");
+    } else { $("warcard").hidden = true; }
+
+    if(o.encuesta){
+      $("surveycard").hidden = false;
+      var done = o.encuesta_ok || svSent;
+      $("svask").hidden = !!done; $("svdone").hidden = !done;
+      if(done){
+        var st = o.encuesta_ok || svSent, good = st >= 4;
+        $("svtitle").textContent = "¡Gracias por tu opinión!";
+        $("svthanks").textContent = good ? "Nos alegra mucho. ¿Nos ayudás contándolo en Google? Le sirve a otras personas." :
+          "Gracias por contarnos. Vamos a leer tu comentario y, si hace falta, te escribimos.";
+        if(n.resena){ $("gbtn").href = n.resena; $("gbtn").hidden = false; $("gbtn").className = "gbtn" + (good ? " big" : "");
+          $("gbtn").textContent = good ? "⭐ Dejar una reseña en Google" : "También podés opinar en Google"; }
+      } else if(!$("stars").children.length){
+        for(var i = 1; i <= 5; i++){
+          (function(k){ var b = document.createElement("button"); b.type = "button"; b.textContent = "★"; b.setAttribute("aria-label", k + " estrellas");
+            b.onclick = function(){ svStars = k; Array.prototype.forEach.call($("stars").children, function(x, j){ x.className = j < k ? "on" : ""; });
+              $("svsend").disabled = false; };
+            $("stars").appendChild(b); })(i);
+        }
+      }
+    } else { $("surveycard").hidden = true; }
+  }
+  $("svsend") && $("svsend").addEventListener("click", function(){
+    if(!svStars) return;
+    $("svsend").disabled = true;
+    fetch(SUPABASE_URL + "/rest/v1/rpc/sg_encuesta_responder", {method: "POST", cache: "no-store",
+      headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json"},
+      body: JSON.stringify({p_token: token, p_estrellas: svStars, p_comentario: $("svcomment").value.slice(0, 500)})})
+    .then(function(r){ return r.json(); })
+    .then(function(r){ if(r && (r.ok || r.error === "ya")){ svSent = svStars; load(false); } else { $("svsend").disabled = false; alert("No se pudo enviar. Probá de nuevo."); } })
+    .catch(function(){ $("svsend").disabled = false; alert("Sin conexión. Probá de nuevo."); });
+  });
 
   // ---- 70: aprobar o rechazar el presupuesto ----
   var pending = null, last = null;
