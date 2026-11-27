@@ -67,6 +67,11 @@
   .banner{border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14.5px;line-height:1.4;font-weight:600}
   .b-ok{background:#E6F6EE;color:#0E7A4F}.b-wait{background:#FFF4E0;color:#8A5A00}.b-bad{background:#FDECEC;color:#A12C2C}
   .war{display:flex;gap:12px;align-items:flex-start}.war .shield{font-size:26px;line-height:1}
+  .pics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .pics img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;cursor:zoom-in;background:#EEF2F7;display:block}
+  .viewer{position:fixed;inset:0;background:rgba(8,14,22,.92);display:grid;place-items:center;z-index:50;cursor:zoom-out}
+  .viewer[hidden]{display:none}
+  .viewer img{max-width:96vw;max-height:90vh;border-radius:8px}
   .war b{display:block;font-size:16px}.war p{margin:4px 0 0;color:var(--soft);font-size:13.5px;line-height:1.45}
   .stars{display:flex;gap:6px;justify-content:center;margin:10px 0 12px}
   .stars button{border:0;background:none;font-size:38px;line-height:1;cursor:pointer;color:#D5DCE5;padding:0 2px}
@@ -146,6 +151,12 @@
       <ul class="rows" id="detail"></ul>
     </section>
 
+    <section class="card" id="photocard" hidden>
+      <h2>Fotos del ingreso</h2>
+      <p class="small" style="margin:0 0 10px">Así recibimos tu equipo. Tocá una foto para verla grande.</p>
+      <div class="pics" id="pics"></div>
+    </section>
+
     <section class="card" id="money" hidden>
       <h2>Importes</h2>
       <ul class="rows" id="amounts"></ul>
@@ -158,6 +169,7 @@
     <p class="foot" id="foot"></p>
   </div>
 </main>
+<div class="viewer" id="viewer" hidden><img id="viewimg" alt="Foto del equipo"></div>
 <script>
 (function(){
   "use strict";
@@ -228,8 +240,34 @@
     $("foot").textContent = "Actualizado " + ago(r.actualizado) + (n.telefono ? " · Tel. " + n.telefono : "");
     renderApproval(o);
     renderExtras(o, n);
+    renderPhotos(o);
     show("content");
   }
+
+  // ---- 75: fotos del ingreso ----
+  var picsFor = -1;
+  function renderPhotos(o){
+    var want = Number(o.fotos || 0);
+    if(!want){ $("photocard").hidden = true; picsFor = 0; return; }
+    if(picsFor === want) return;                 // ya están cargadas
+    picsFor = want;
+    fetch(SUPABASE_URL + "/rest/v1/rpc/sg_fotos_orden", {method: "POST", cache: "no-store",
+      headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json"},
+      body: JSON.stringify({p_token: token})})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(list){
+      var box = $("pics"); box.textContent = "";
+      (Array.isArray(list) ? list : []).forEach(function(src, i){
+        if(typeof src !== "string" || src.indexOf("data:image/jpeg;base64,") !== 0) return;
+        var im = document.createElement("img"); im.src = src; im.alt = "Foto " + (i + 1) + " del equipo"; im.loading = "lazy";
+        im.onclick = function(){ $("viewimg").src = src; $("viewer").hidden = false; };
+        box.appendChild(im);
+      });
+      $("photocard").hidden = !box.children.length;
+    })
+    .catch(function(){ picsFor = -1; });
+  }
+  $("viewer").addEventListener("click", function(){ $("viewer").hidden = true; $("viewimg").removeAttribute("src"); });
 
   // ---- 74: pago online, garantía y encuesta ----
   var payParam = new URLSearchParams(location.search).get("pago") || "";

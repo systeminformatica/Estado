@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0E2A47">
+<title>Fotos de la orden</title>
+<style>
+  :root{--ink:#14202E;--soft:#5B6B7D;--line:#E3E9F0;--bg:#F3F6FA;--card:#fff;--brand:#0E2A47;--accent:#1F8FFF;--ok:#16A36A;--bad:#D64545}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);
+       -webkit-text-size-adjust:100%}
+  header{background:linear-gradient(135deg,#0E2A47,#16406B);color:#fff;padding:22px 18px 58px;text-align:center}
+  header b{display:block;font-size:20px} header span{font-size:13px;opacity:.85}
+  main{max-width:520px;margin:-42px auto 0;padding:0 14px 40px}
+  .card{background:var(--card);border-radius:18px;box-shadow:0 8px 26px rgba(14,42,71,.10);padding:18px;margin-bottom:14px}
+  h1{font-size:19px;margin:0 0 4px} .muted{color:var(--soft);font-size:14px;line-height:1.45;margin:0}
+  .big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:18px;
+       font:inherit;font-size:18px;font-weight:700;color:#fff;background:var(--accent);margin-top:14px;cursor:pointer}
+  .big.alt{background:#EEF2F7;color:var(--ink);font-size:16px;padding:14px}
+  .big:active{transform:scale(.98)}
+  input[type=file]{display:none}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+  .ph{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#E9EEF4}
+  .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .ph i{position:absolute;right:6px;bottom:6px;font-style:normal;font-size:12px;font-weight:700;color:#fff;border-radius:999px;
+        padding:3px 8px;background:rgba(20,32,46,.75)}
+  .ph.ok i{background:var(--ok)} .ph.bad i{background:var(--bad);cursor:pointer}
+  .count{font-size:15px;margin:0 0 10px} .count b{color:var(--ok)}
+  .center{text-align:center} .warn{color:var(--bad)}
+  .timer{font-size:12.5px;color:var(--soft);text-align:center;margin-top:10px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><b>📷 Fotos del equipo</b><span>Las fotos llegan solas a la orden en la PC</span></header>
+<main>
+  <section class="card" id="loading"><p class="muted">Cargando…</p></section>
+  <section class="card center" id="problem" hidden><h1 id="ptitle"></h1><p class="muted" id="ptext"></p></section>
+  <div id="app" hidden>
+    <section class="card">
+      <h1 id="orden"></h1>
+      <p class="muted" id="equipo"></p>
+      <label class="big" for="cam">📷 Sacar foto</label>
+      <label class="big alt" for="gal">🖼 Elegir de la galería</label>
+      <input type="file" id="cam" accept="image/*" capture="environment">
+      <input type="file" id="gal" accept="image/*" multiple>
+      <p class="timer" id="timer"></p>
+    </section>
+    <section class="card" id="sentcard" hidden>
+      <p class="count" id="count"></p>
+      <div class="grid" id="grid"></div>
+    </section>
+    <p class="muted center">Sacá frente, dorso, bordes y cualquier golpe o rayón.<br>Cuando termines, cerrá esta página.</p>
+  </div>
+</main>
+<script>
+(function(){
+  "use strict";
+  var SUPABASE_URL = "https://ikysdlnwwmceamrljkku.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_BRUuB_rNzuZPzofsjN_Bdw_IVaqTyoN";
+  var MAX_SIDE = 1600, MAX_CHARS = 1100000;
+  var $ = function(id){ return document.getElementById(id); };
+  var parts = (location.hash || "").replace(/^#/, "").split(".");
+  var sid = parts[0] || "", keyText = parts[1] || "";
+  var key = null, vence = null, okCount = 0, queue = [], working = false;
+
+  function show(id){ ["loading","problem","app"].forEach(function(x){ $(x).hidden = (x !== id); }); }
+  function problem(t, p){ $("ptitle").textContent = t; $("ptext").textContent = p; show("problem"); }
+  function unb64u(s){ s = s.replace(/-/g, "+").replace(/_/g, "/"); while(s.length % 4) s += "=";
+    var b = atob(s), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function b64(bytes){ var s = "", CH = 0x8000; for(var i = 0; i < bytes.length; i += CH){
+    s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH)); } return btoa(s); }
+  function rpc(name, args){
+    return fetch(SUPABASE_URL + "/rest/v1/rpc/" + name, {method: "POST", cache: "no-store",
+      headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json"},
+      body: JSON.stringify(args)})
+    .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error((j && j.message) || r.status); return j; }); });
+  }
+  function encrypt(bytes){
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    return crypto.subtle.encrypt({name: "AES-GCM", iv: iv}, key, bytes).then(function(ct){
+      var out = new Uint8Array(12 + ct.byteLength); out.set(iv, 0); out.set(new Uint8Array(ct), 12); return b64(out); });
+  }
+  function decrypt(text){
+    var all = Uint8Array.from(atob(text), function(ch){ return ch.charCodeAt(0); });
+    return crypto.subtle.decrypt({name: "AES-GCM", iv: all.slice(0, 12)}, key, all.slice(12));
+  }
+  function tick(){
+    if(!vence) return;
+    var left = Math.round((vence - Date.now()) / 60000);
+    $("timer").textContent = left > 0 ? "Este código vale " + left + (left === 1 ? " minuto" : " minutos") + " más." :
+      "El código venció. Si te faltan fotos, generá otro QR en la PC.";
+    $("timer").className = "timer" + (left > 0 ? "" : " warn");
+  }
+
+  // ---- achicar la foto en el celular (rápido aunque sea con datos)
+  function loadImage(file){
+    if(window.createImageBitmap){
+      return createImageBitmap(file, {imageOrientation: "from-image"}).catch(function(){ return createImageBitmap(file); })
+        .catch(function(){ return viaImg(file); });
+    }
+    return viaImg(file);
+  }
+  function viaImg(file){
+    return new Promise(function(ok, bad){ var im = new Image(); im.onload = function(){ ok(im); };
+      im.onerror = function(){ bad(new Error("No se pudo leer la foto")); }; im.src = URL.createObjectURL(file); });
+  }
+  function shrink(file){
+    return loadImage(file).then(function(img){
+      var w = img.width, h = img.height, k = Math.min(1, MAX_SIDE / Math.max(w, h));
+      var cv = document.createElement("canvas"); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      var thumb = cv.toDataURL("image/jpeg", 0.5);
+      function attempt(q){
+        return new Promise(function(ok){ cv.toBlob(ok, "image/jpeg", q); }).then(function(blob){
+          return blob.arrayBuffer().then(function(buf){ return new Uint8Array(buf); });
+        }).then(function(bytes){
+          if(bytes.length * 1.4 > MAX_CHARS && q > 0.45) return attempt(q - 0.15);
+          return {bytes: bytes, thumb: thumb};
+        });
+      }
+      return attempt(0.82);
+    });
+  }
+
+  function addTile(){
+    var d = document.createElement("div"); d.className = "ph"; var i = document.createElement("i"); i.textContent = "⏳";
+    d.appendChild(i); $("grid").insertBefore(d, $("grid").firstChild); $("sentcard").hidden = false; return d;
+  }
+  function count(){ $("count").innerHTML = okCount ? "<b>✓ " + okCount + (okCount === 1 ? " foto enviada" : " fotos enviadas") +
+    "</b> · ya están llegando a la PC" : "Enviando…"; }
+  function send(item){
+    var tile = item.tile, badge = tile.querySelector("i");
+    tile.className = "ph"; badge.textContent = "⏳";
+    return (item.ready ? Promise.resolve(item.ready) : shrink(item.file)).then(function(r){
+      item.ready = r;
+      if(!tile.querySelector("img")){ var im = document.createElement("img"); im.src = r.thumb; im.alt = ""; tile.insertBefore(im, badge); }
+      return encrypt(r.bytes);
+    }).then(function(enc){ return rpc("sg_foto_subir", {p_sesion: sid, p_datos: enc}); })
+    .then(function(){ okCount++; tile.className = "ph ok"; badge.textContent = "✓"; badge.onclick = null; count(); })
+    .catch(function(err){
+      tile.className = "ph bad"; badge.textContent = "✕ Reintentar";
+      badge.onclick = function(){ queue.push(item); run(); };
+      $("count").innerHTML = '<span class="warn">' + String(err.message || err).replace(/</g, "&lt;") + "</span>";
+    });
+  }
+  function run(){
+    if(working) return;
+    var item = queue.shift(); if(!item) return;
+    working = true; count();
+    send(item).then(function(){ working = false; run(); });
+  }
+  function pick(ev){
+    Array.prototype.forEach.call(ev.target.files || [], function(f){ queue.push({file: f, tile: addTile()}); });
+    ev.target.value = ""; run();
+  }
+  $("cam").addEventListener("change", pick);
+  $("gal").addEventListener("change", pick);
+
+  if(!/^[A-Za-z0-9_-]{20,64}$/.test(sid) || keyText.length < 40 || !window.crypto || !crypto.subtle){
+    problem("Código no válido", "Escaneá de nuevo el código QR que aparece en la PC."); return;
+  }
+  crypto.subtle.importKey("raw", unb64u(keyText), "AES-GCM", false, ["encrypt", "decrypt"])
+  .then(function(k){ key = k; return rpc("sg_foto_sesion_info", {p_sesion: sid}); })
+  .then(function(info){
+    if(!info){ problem("Código no encontrado", "Generá un QR nuevo en la PC (pestaña Fotos de la orden)."); return; }
+    vence = new Date(info.vence).getTime();
+    return decrypt(info.titulo).then(function(buf){
+      var t = JSON.parse(new TextDecoder().decode(buf));
+      $("orden").textContent = "Orden #" + (t.orden || "");
+      $("equipo").textContent = t.equipo || "";
+      document.title = "Fotos · Orden #" + (t.orden || "");
+      if(!info.activa){ problem("Este QR venció", "Generá uno nuevo en la PC: orden > pestaña Fotos > «Sacar fotos con el celular»."); return; }
+      show("app"); tick(); setInterval(tick, 20000);
+    });
+  })
+  .catch(function(){ problem("No se pudo abrir", "Revisá la conexión a internet y escaneá de nuevo el QR."); });
+})();
+</script>
+</body>
+</html>
