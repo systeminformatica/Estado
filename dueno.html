@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0E2A47">
+<title>Panel del dueño · System Gestión</title>
+<style>
+  :root{--ink:#14202E;--soft:#5B6B7D;--line:#E3E9F0;--bg:#F3F6FA;--card:#fff;--accent:#1F8FFF;--ok:#16A36A;--warn:#E59A0B;--bad:#D64545}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+  header{background:linear-gradient(135deg,#0E2A47,#16406B);color:#fff;padding:16px 18px 54px}
+  .hrow{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:10px}
+  .hrow b{font-size:18px;flex:1} .hrow small{display:block;font-weight:400;opacity:.8;font-size:12.5px}
+  .hbtn{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}
+  main{max-width:980px;margin:-38px auto 0;padding:0 14px 40px}
+  .card{background:var(--card);border-radius:16px;box-shadow:0 8px 26px rgba(14,42,71,.10);padding:16px;margin-bottom:12px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+  .kpi{background:#fff;border-radius:14px;box-shadow:0 6px 18px rgba(14,42,71,.08);padding:14px}
+  .kpi span{display:block;font-size:12px;color:var(--soft);text-transform:uppercase;letter-spacing:.6px}
+  .kpi b{display:block;font-size:24px;margin-top:4px} .kpi small{color:var(--soft);font-size:12px}
+  .bar{height:7px;border-radius:9px;background:#E9EEF4;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+  .tabs{display:flex;gap:8px;margin:4px 0 12px}
+  .tab{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+  .tab.on{border-color:var(--accent);background:#E8F2FF;color:#0B5FC1;font-weight:700}
+  input[type=search],input[type=password]{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;background:#fff}
+  .biz{border-top:1px solid var(--line);padding:12px 0}.biz:first-child{border-top:0}
+  .btop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.btop b{font-size:16px;flex:1;min-width:160px}
+  .chip{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:#EEF2F7;color:var(--soft)}
+  .c-ok{background:#E5F6EE;color:#0E7A4E}.c-bad{background:#FBEBEB;color:#B42F2F}.c-warn{background:#FDF1DC;color:#9A6200}
+  .meta{font-size:13px;color:var(--soft);margin-top:6px;line-height:1.6}
+  .svc{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .svc span{font-size:11.5px;border:1px solid var(--line);border-radius:8px;padding:2px 7px;color:var(--soft)}
+  .svc span.on{border-color:#BFE3D0;background:#F1FAF5;color:#0E7A4E}
+  .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .act{border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;background:#EEF2F7;color:var(--ink)}
+  .act.bad{background:#FBEBEB;color:#B42F2F}.act.ok{background:#E5F6EE;color:#0E7A4E}
+  .note{font-size:13.5px;background:#FFF8E6;border-radius:10px;padding:8px 10px;margin-top:8px}
+  .err{border-top:1px solid var(--line);padding:10px 0;cursor:pointer}.err:first-child{border-top:0}
+  .err .t{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.err .t b{flex:1;min-width:160px;font-size:14.5px}
+  .err pre{white-space:pre-wrap;word-break:break-word;background:#0E1A28;color:#D7E3F4;border-radius:10px;padding:10px;font-size:12px;margin:8px 0 0;max-height:320px;overflow:auto}
+  .err.seen{opacity:.55}
+  .muted{color:var(--soft);font-size:13.5px;line-height:1.45}
+  .lock{max-width:420px;margin:40px auto}
+  .go{width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-size:16px;font-weight:700;color:#fff;background:var(--accent);margin-top:12px;cursor:pointer}
+  .msg{color:var(--bad);font-weight:700;min-height:20px;margin-top:10px;font-size:14px}
+  [hidden]{display:none!important}
+  @media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="hrow"><b>Panel del dueño<small>System Gestión · tus clientes</small></b>
+  <button class="hbtn" id="reload" hidden>↻</button><button class="hbtn" id="out" hidden>Salir</button></div></header>
+<main>
+  <section class="card lock" id="lock">
+    <p class="muted" style="margin-top:0">Escribí la clave del panel del dueño (la que guardaste en Supabase con sg_dueno_definir).</p>
+    <input type="password" id="key" autocomplete="current-password" placeholder="Clave del dueño">
+    <button class="go" id="enter">Entrar</button>
+    <div class="msg" id="lmsg"></div>
+  </section>
+  <div id="app" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="tabs"><button class="tab on" data-t="cli">Clientes</button><button class="tab" data-t="err">Errores</button></div>
+    <section class="card" id="cli">
+      <input type="search" id="q" placeholder="Buscar por nombre, versión o código">
+      <div id="list" style="margin-top:8px"></div>
+    </section>
+    <section class="card" id="errs" hidden>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span class="muted" style="flex:1" id="errinfo"></span>
+        <button class="act" id="seen">✓ Marcar todos como vistos</button></div>
+      <div id="elist"></div>
+    </section>
+    <p class="muted" id="foot"></p>
+  </div>
+</main>
+<script>
+(function(){
+  "use strict";
+  var SUPABASE_URL = "https://ikysdlnwwmceamrljkku.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_BRUuB_rNzuZPzofsjN_Bdw_IVaqTyoN";
+  var LIMIT_MB = 500, KEY = "", D = null, tab = "cli";
+  var $ = function(id){ return document.getElementById(id); };
+  function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+  function rpc(name, args){
+    return fetch(SUPABASE_URL + "/rest/v1/rpc/" + name, {method: "POST", cache: "no-store",
+      headers: {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json"},
+      body: JSON.stringify(args)}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  function ago(iso){
+    if(!iso) return "nunca";
+    var m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    if(m < 2) return "recién"; if(m < 60) return "hace " + m + " min";
+    var h = Math.round(m / 60); if(h < 48) return "hace " + h + " h";
+    return "hace " + Math.round(h / 24) + " días";
+  }
+  function day(iso){ return iso ? new Date(iso).toLocaleDateString("es-AR") : ""; }
+  function size(kb){ kb = Number(kb || 0); return kb >= 1024 ? (kb / 1024).toFixed(1).replace(".", ",") + " MB" : Math.round(kb) + " KB"; }
+  function errText(r){
+    return r.error === "clave" ? "Clave incorrecta. Te quedan " + r.quedan + " intentos." :
+           r.error === "bloqueado" ? "Demasiados intentos. Probá en " + r.minutos + " minutos." :
+           r.error === "sin_clave" ? "Todavía no definiste la clave: corré sg_dueno_definir en el SQL Editor de Supabase." : "No se pudo entrar.";
+  }
+
+  function load(){
+    return rpc("sg_dueno_resumen", {p_clave: KEY}).then(function(r){
+      if(!r || !r.ok){ throw r || {}; }
+      D = r; render(); return true;
+    });
+  }
+  function kpi(label, value, sub, pct){
+    var k = el("div", "kpi"); k.appendChild(el("span", null, label)); k.appendChild(el("b", null, value));
+    if(sub) k.appendChild(el("small", null, sub));
+    if(pct != null){ var b = el("div", "bar"), i = el("i"); i.style.width = Math.min(100, pct) + "%";
+      i.style.background = pct > 85 ? "var(--bad)" : pct > 65 ? "var(--warn)" : "var(--ok)"; b.appendChild(i); k.appendChild(b); }
+    return k;
+  }
+  function render(){
+    var ns = D.negocios || [], week = Date.now() - 7 * 86400000;
+    var act = ns.filter(function(n){ return n.ultimo && new Date(n.ultimo).getTime() > week; }).length;
+    var errs7 = ns.reduce(function(a, n){ return a + (n.errores || 0); }, 0);
+    var k = $("kpis"); k.textContent = "";
+    k.appendChild(kpi("Clientes", String(ns.length), ns.filter(function(n){ return !n.activo; }).length + " suspendido(s)"));
+    k.appendChild(kpi("Activos 7 días", String(act), "se conectaron esta semana"));
+    var pct = Math.round(D.db_mb * 100 / LIMIT_MB);
+    k.appendChild(kpi("Espacio Supabase", String(D.db_mb).replace(".", ",") + " MB", "de " + LIMIT_MB + " MB del plan gratis (" + pct + " %)", pct));
+    k.appendChild(kpi("Errores 7 días", String(errs7), (D.errores || []).filter(function(e){ return !e.visto; }).length + " sin ver"));
+    renderList(); renderErrors();
+    $("foot").textContent = "Actualizado a las " + new Date().toLocaleTimeString("es-AR", {hour: "2-digit", minute: "2-digit", hour12: false}) +
+      " · «Último contacto» es la última vez que el programa del cliente se conectó (con internet y el programa abierto).";
+  }
+  function renderList(){
+    var q = $("q").value.trim().toLowerCase(), box = $("list"); box.textContent = "";
+    var ns = (D.negocios || []).filter(function(n){ return !q || ((n.nombre || "") + " " + (n.version || "") + " " + n.id + " " + (n.nota || "")).toLowerCase().indexOf(q) >= 0; });
+    if(!ns.length){ box.appendChild(el("p", "muted", "No hay clientes con ese dato.")); return; }
+    ns.forEach(function(n){
+      var b = el("div", "biz"), top = el("div", "btop");
+      top.appendChild(el("b", null, n.nombre || "(sin nombre cargado)"));
+      if(n.version) top.appendChild(el("span", "chip", "v" + n.version));
+      var lic = n.servicios && n.servicios.licencia === false;
+      if(lic) top.appendChild(el("span", "chip c-warn", "Demo"));
+      top.appendChild(el("span", "chip " + (n.activo ? "c-ok" : "c-bad"), n.activo ? "Activo" : "Suspendido"));
+      b.appendChild(top);
+      b.appendChild(el("div", "meta", "Último contacto: " + ago(n.ultimo) + " · alta " + day(n.creado) + " · " + size(n.kb) +
+        " · " + (n.ordenes || 0) + " órdenes en el QR · " + (n.turnos || 0) + " turnos (30 días)" + (n.errores ? " · ⚠ " + n.errores + (n.errores === 1 ? " error" : " errores") + " (7 días)" : "")));
+      var sv = el("div", "svc"), S = n.servicios || {};
+      [["qr", "QR"], ["panel", "Celular"], ["cambios", "Cambios"], ["mp", "Mercado Pago"], ["turnos", "Turnos"], ["nube", "Copia internet"]].forEach(function(p){
+        sv.appendChild(el("span", S[p[0]] ? "on" : "", (S[p[0]] ? "✓ " : "") + p[1])); });
+      b.appendChild(sv);
+      if(n.nota) b.appendChild(el("div", "note", "📝 " + n.nota));
+      var acts = el("div", "acts");
+      var t = el("button", "act " + (n.activo ? "bad" : "ok"), n.activo ? "Suspender servicios" : "Reactivar");
+      t.onclick = function(){
+        var msg = n.activo ? "¿Suspender los servicios online de «" + (n.nombre || n.id) + "»? Deja de funcionar su QR, el celular, los turnos, el cobro online y la copia en internet. El programa en su PC sigue andando."
+                           : "¿Reactivar los servicios online de «" + (n.nombre || n.id) + "»?";
+        if(!confirm(msg)) return;
+        rpc("sg_dueno_activar", {p_clave: KEY, p_negocio: n.id, p_activo: !n.activo}).then(load).catch(function(){ alert("No se pudo. Probá de nuevo."); });
+      };
+      var nb = el("button", "act", "📝 Nota");
+      nb.onclick = function(){
+        var v = prompt("Nota para este cliente (ej.: pagó hasta 12/2026, teléfono, plan):", n.nota || "");
+        if(v === null) return;
+        rpc("sg_dueno_nota", {p_clave: KEY, p_negocio: n.id, p_nota: v}).then(load).catch(function(){ alert("No se pudo guardar."); });
+      };
+      var cb = el("button", "act", "Código");
+      cb.onclick = function(){ prompt("Código del negocio (se ve en su programa: Mi Empresa > Estado online):", n.id); };
+      acts.appendChild(t); acts.appendChild(nb); acts.appendChild(cb); b.appendChild(acts);
+      box.appendChild(b);
+    });
+  }
+  function renderErrors(){
+    var es = D.errores || [], box = $("elist"); box.textContent = "";
+    $("errinfo").textContent = es.length ? es.length + " errores recientes (los más nuevos primero). Tocá uno para ver el detalle." : "";
+    if(!es.length){ box.appendChild(el("p", "muted", "Sin errores reportados. ¡Bien!")); return; }
+    es.forEach(function(e){
+      var d = el("div", "err" + (e.visto ? " seen" : "")), t = el("div", "t");
+      t.appendChild(el("b", null, (e.tipo || "Error") + ": " + (e.mensaje || "")));
+      t.appendChild(el("span", "chip", "v" + (e.version || "?")));
+      if(e.veces > 1) t.appendChild(el("span", "chip c-warn", e.veces + " veces"));
+      d.appendChild(t);
+      d.appendChild(el("div", "meta", (e.nombre || "(sin nombre)") + " · " + (e.lugar || "") + " · " + ago(e.creado) +
+        (e.contexto ? " · " + e.contexto : "") + (e.sistema ? " · " + e.sistema : "")));
+      var pre = el("pre", null, e.detalle || ""); pre.hidden = true; d.appendChild(pre);
+      d.onclick = function(){ pre.hidden = !pre.hidden; };
+      box.appendChild(d);
+    });
+  }
+  function enter(k, silent){
+    KEY = k; $("lmsg").textContent = "";
+    return load().then(function(){
+      try{ sessionStorage.setItem("sg_dueno", k); }catch(e){}
+      $("lock").hidden = true; $("app").hidden = false; $("reload").hidden = false; $("out").hidden = false;
+    }).catch(function(r){
+      KEY = ""; try{ sessionStorage.removeItem("sg_dueno"); }catch(e){}
+      if(!silent) $("lmsg").textContent = (r && r.error) ? errText(r) : "Sin conexión. Probá de nuevo.";
+    });
+  }
+  $("enter").onclick = function(){ var k = $("key").value; if(k.length < 12){ $("lmsg").textContent = "La clave tiene 12 caracteres o más."; return; } enter(k); };
+  $("key").addEventListener("keydown", function(e){ if(e.key === "Enter") $("enter").click(); });
+  $("q").addEventListener("input", renderList);
+  $("reload").onclick = function(){ load().catch(function(){}); };
+  $("out").onclick = function(){ try{ sessionStorage.removeItem("sg_dueno"); }catch(e){} location.reload(); };
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(b){
+    b.onclick = function(){ tab = b.getAttribute("data-t");
+      Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(x){ x.className = "tab" + (x === b ? " on" : ""); });
+      $("cli").hidden = tab !== "cli"; $("errs").hidden = tab !== "err"; };
+  });
+  $("seen").onclick = function(){
+    var ids = (D.errores || []).filter(function(e){ return !e.visto; }).map(function(e){ return e.id; });
+    if(!ids.length) return;
+    rpc("sg_dueno_errores_vistos", {p_clave: KEY, p_ids: ids}).then(load).catch(function(){});
+  };
+  var saved = ""; try{ saved = sessionStorage.getItem("sg_dueno") || ""; }catch(e){}
+  if(saved) enter(saved, true);
+})();
+</script>
+</body>
+</html>
